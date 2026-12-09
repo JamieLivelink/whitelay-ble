@@ -1,0 +1,135 @@
+@import "tailwindcss";
+
+/* 16-bit console theme: RPG dialogue-box panels, chunky pixel buttons, arcade-gold scores. */
+@theme inline {
+  --font-sans: var(--font-pixelify), ui-monospace, monospace;
+  --font-display: var(--font-press-start), ui-monospace, monospace;
+
+  --color-night: #0a0a26;        /* page background */
+  --color-night-deep: #05051a;   /* insets: inputs, slots, image frames */
+  --color-window-top: #3434b0;   /* dialogue-box gradient */
+  --color-window-bottom: #12125e;
+  --color-frame: #f0f0ff;        /* dialogue-box border */
+  --color-frame-dim: #7a7ac8;
+  --color-gold: #ffd23f;
+  --color-gold-dark: #b8860b;
+  --color-heart: #ff4d6d;
+  --color-good: #3ddc84;
+  --color-good-dark: #0f5c33;
+  --color-bad: #ff5a5f;
+  --color-bad-dark: #5c1022;
+}
+
+body {
+  background-color: var(--color-night);
+  /* faint pixel grid over a dusk gradient */
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.025) 1px, transparent 1px),
+    linear-gradient(180deg, #0a0a26 0%, #16103a 100%);
+  background-size: 8px 8px, 8px 8px, 100% 100%;
+}
+
+@layer components {
+  /* Classic RPG window: blue gradient, white frame, hard black outline */
+  .pixel-window {
+    background: linear-gradient(180deg, var(--color-window-top), var(--color-window-bottom));
+    border: 3px solid var(--color-frame);
+    border-radius: 6px;
+    box-shadow:
+      0 0 0 3px #000,
+      inset 0 0 0 2px var(--color-frame-dim),
+      6px 6px 0 3px rgb(0 0 0 / 0.45);
+  }
+
+  /* Recessed area inside a window */
+  .pixel-inset {
+    background: var(--color-night-deep);
+    border: 3px solid #000;
+    box-shadow: inset 0 0 0 2px var(--color-frame-dim);
+  }
+
+  /* Chunky button with a bevel that presses in */
+  .pixel-btn {
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    line-height: 1;
+    text-transform: uppercase;
+    color: #1a1200;
+    background: var(--color-gold);
+    border: 3px solid #000;
+    padding: 0.8rem 1rem;
+    box-shadow:
+      inset -4px -4px 0 var(--color-gold-dark),
+      inset 4px 4px 0 rgb(255 255 255 / 0.55);
+    cursor: pointer;
+    transition: transform 60ms;
+  }
+  .pixel-btn:hover:not(:disabled) { filter: brightness(1.08); }
+  .pixel-btn:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: inset 4px 4px 0 var(--color-gold-dark);
+  }
+  .pixel-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  /* Less prominent variant, e.g. Log out next to a primary action */
+  .pixel-btn-secondary {
+    color: var(--color-frame);
+    background: #4a4a90;
+    box-shadow:
+      inset -4px -4px 0 #2a2a60,
+      inset 4px 4px 0 rgb(255 255 255 / 0.3);
+  }
+  .pixel-btn-secondary:active:not(:disabled) { box-shadow: inset 4px 4px 0 #2a2a60; }
+  .pixel-btn:focus-visible { outline: 3px solid var(--color-frame); outline-offset: 2px; }
+
+  .pixel-input {
+    font-size: 1.125rem;
+    color: var(--color-frame);
+    background: var(--color-night-deep);
+    border: 3px solid var(--color-frame-dim);
+    padding: 0.5rem 0.75rem;
+    outline: none;
+  }
+  .pixel-input::placeholder { color: #5a5a99; }
+  .pixel-input:focus { border-color: var(--color-gold); }
+  .pixel-input:disabled { opacity: 0.5; }
+
+  /* Pixel-font text with a hard drop shadow, for titles and scores */
+  .pixel-title {
+    font-family: var(--font-display);
+    text-shadow: 3px 3px 0 #000;
+    letter-spacing: 0.02em;
+  }
+
+  /* Transparent-sprite checkerboard, as in sprite editors */
+  .pixel-checker {
+    background-color: #1c1c44;
+    background-image:
+      linear-gradient(45deg, #26265a 25%, transparent 25%, transparent 75%, #26265a 75%),
+      linear-gradient(45deg, #26265a 25%, transparent 25%, transparent 75%, #26265a 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 8px 8px;
+  }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.35s ease-out both;
+}
+
+/* Step-blink like an old "PRESS START" prompt */
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+.animate-blink {
+  animation: blink 1s steps(1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in, .animate-blink { animation: none; }
+}

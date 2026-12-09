@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id           String        @id @default(cuid())
+  username     String        @unique // as typed at registration, for display
+  usernameKey  String        @unique // lowercased, for case-insensitive login and uniqueness
+  passwordHash String
+  isCheater    Boolean       @default(false)
+  createdAt    DateTime      @default(now())
+  attempts     GameAttempt[]
+}
+
+// Each day has one clue per category, each with its own image, guesses, hints and score.
+// `category` is a clue key from contest.config.ts (e.g. "character"); the app ignores rows for keys not in the config.
+model DailyClue {
+  day             Int
+  category        String
+  correctAnswer   String // shown when the clue is revealed; always accepted
+  acceptedAnswers String[]      @default([]) // other names that also count as correct, e.g. "rockman" for "mega man"
+  falseName       String // alt-text cheater trap for this clue's image
+  facts           String[] // up to 4 hints, revealed one per wrong guess
+  attempts        GameAttempt[]
+
+  @@id([day, category])
+}
+
+// One player's guesses at one clue
+model GameAttempt {
+  id              String   @id @default(cuid())
+  userId          String
+  day             Int
+  category        String
+  guesses         String[]
+  score           Int      @default(0)
+  completed       Boolean  @default(false)
+  cheaterDetected Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user User      @relation(fields: [userId], references: [id])
+  clue DailyClue @relation(fields: [day, category], references: [day, category])
+
+  @@unique([userId, day, category])
+}
